@@ -225,6 +225,34 @@
         </button>
       </div>
     </div>
+
+    <!-- ==================== 저장 이미지 미리보기 모달 ==================== -->
+    <div
+      id="save-preview-modal"
+      class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+      onclick="if(event.target === this) closeSavePreviewModal()"
+    >
+      <div class="bg-white rounded-[20px] max-w-[540px] w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-5 py-3.5 border-b border-[#eeeeee] flex items-center justify-between">
+          <span class="text-[14px] font-bold text-[#111111]">이미지를 길게 눌러 저장하세요</span>
+          <button
+            type="button"
+            onclick="closeSavePreviewModal()"
+            class="text-[13px] font-semibold text-[#666666] hover:text-[#111111] px-2 py-1 cursor-pointer"
+          >
+            닫기
+          </button>
+        </div>
+        <div class="p-4 overflow-y-auto bg-[#fafafa] flex items-center justify-center">
+          <img
+            id="save-preview-img"
+            src=""
+            alt="저장된 엩페스 왼른취향표"
+            class="w-full h-auto rounded-[12px] border border-[#e5e5e5] bg-white"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -580,7 +608,7 @@
         return `<img
           src="${activeImgSrc}"
           alt="${member.name}"
-          crossOrigin="anonymous"
+          crossorigin="anonymous"
           onerror="handlePortraitError('${member.id}')"
           style="width:${sizePx}px;height:${sizePx}px;"
           class="rounded-full object-cover object-top border border-[#e5e5e5] shrink-0 bg-[#f4f4f5] select-none"
@@ -827,6 +855,22 @@
       showToast('모든 항목이 초기화되었습니다.');
     }
 
+    function openSavePreviewModal(dataUrl) {
+      const modal = document.getElementById('save-preview-modal');
+      const img = document.getElementById('save-preview-img');
+      if (modal && img) {
+        img.src = dataUrl;
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeSavePreviewModal() {
+      const modal = document.getElementById('save-preview-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
     async function downloadResultPng() {
       const targetEl = document.getElementById('result-capture-area');
       const btn = document.getElementById('btn-download-img');
@@ -846,21 +890,30 @@
           backgroundColor: '#ffffff',
           scale: 2,
           useCORS: true,
-          allowTaint: true,
+          allowTaint: false,
           logging: false,
         });
 
         const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = 'ateez_lr_chart.png';
-        link.href = dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-        showToast('ateez_lr_chart.png 이미지가 저장되었습니다.');
+        if (!isMobile) {
+          const link = document.createElement('a');
+          link.download = 'ateez_lr_chart.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('ateez_lr_chart.png 이미지가 저장되었습니다.');
+        }
+
+        // 모바일 브라우저에서는 자동 다운로드가 막히는 경우가 많아 미리보기 모달로도 띄움
+        if (isMobile) {
+          openSavePreviewModal(dataUrl);
+          showToast('이미지를 길게 눌러 저장해 주세요.');
+        }
       } catch (err) {
-        showToast('이미지 저장 중 문제가 발생했습니다.');
+        showToast('외부 사진 보안 제한으로 자동 저장이 막혔습니다. 화면 캡처를 이용해 주세요.');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -873,3 +926,4 @@
   </script>
 </body>
 </html>
+
