@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>엩페스 왼른취향표</title>
+  <!-- Pretendard & Noto Sans KR 웹폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    as="style"
+    crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+  />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for PNG export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #111111;
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
+    input[type='range'].lr-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #111111 0%, #111111 50%, #e0e0e0 50%, #e0e0e0 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type='range'].lr-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      background-color: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23111111' stroke='%23ffffff' stroke-width='1.5' d='M14 3C8.5 3 4.5 6.8 4.5 11.8c0 3 1.4 5.4 3.6 6.8l.4 4.4c.1.8.8 1.5 1.6 1.5h7.8c.8 0 1.5-.7 1.6-1.5l.4-4.4c2.2-1.4 3.6-3.8 3.6-6.8C23.5 6.8 19.5 3 14 3z'/%3E%3Ccircle cx='10.3' cy='12.2' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='17.7' cy='12.2' r='2.2' fill='%23ffffff'/%3E%3Cpath fill='%23ffffff' d='M14 14.3l-1.3 2.2h2.6z'/%3E%3Cpath stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' d='M10.8 20.5v2.3M14 20.5v2.3M17.2 20.5v2.3'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      border: none;
+      box-shadow: none;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type='range'].lr-slider::-webkit-slider-thumb:hover,
+    input[type='range'].lr-slider::-webkit-slider-thumb:active {
+      transform: scale(1.16);
+    }
+
+    input[type='range'].lr-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      background-color: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23111111' stroke='%23ffffff' stroke-width='1.5' d='M14 3C8.5 3 4.5 6.8 4.5 11.8c0 3 1.4 5.4 3.6 6.8l.4 4.4c.1.8.8 1.5 1.6 1.5h7.8c.8 0 1.5-.7 1.6-1.5l.4-4.4c2.2-1.4 3.6-3.8 3.6-6.8C23.5 6.8 19.5 3 14 3z'/%3E%3Ccircle cx='10.3' cy='12.2' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='17.7' cy='12.2' r='2.2' fill='%23ffffff'/%3E%3Cpath fill='%23ffffff' d='M14 14.3l-1.3 2.2h2.6z'/%3E%3Cpath stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' d='M10.8 20.5v2.3M14 20.5v2.3M17.2 20.5v2.3'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type='range'].lr-slider::-moz-range-thumb:hover,
+    input[type='range'].lr-slider::-moz-range-thumb:active {
+      transform: scale(1.16);
+    }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: #a3a3a3;
+    }
+  </style>
+</head>
+<body>
+  <!-- 반응형 컨테이너 -->
+  <div id="app-wrapper" class="w-full max-w-[600px] mx-auto px-4 py-6 transition-all">
+    <!-- 알림 토스트 -->
+    <div
+      id="toast-banner"
+      class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"
+      role="status"
+    ></div>
+
+    <!-- ==================== 입력 화면 (EDITOR VIEW) ==================== -->
+    <div id="editor-view">
+      <!-- 상단 헤더 영역 -->
+      <header class="mb-5">
+        <h1 class="text-[32px] font-extrabold leading-tight tracking-tight text-[#111111] text-center">
+          엩페스 왼른취향표
+        </h1>
+      </header>
+
+      <!-- 안내 문구 -->
+      <div class="flex items-center justify-between text-[11px] text-[#888888] mt-2 mb-2.5 px-1">
+        <span>슬라이더를 움직여 멤버별 left · right 비율을 조절하세요.</span>
+      </div>
+
+      <!-- 에이티즈 멤버별 카드 리스트 -->
+      <main id="member-cards-container"></main>
+
+      <!-- OTP 입력 영역 -->
+      <div class="mt-5 mb-2">
+        <div class="flex items-center gap-2.5">
+          <span
+            class="inline-flex items-center justify-center bg-[#111111] text-white rounded-full px-[18px] py-[9px] text-[14px] font-bold shrink-0 select-none"
+          >
+            OTP
+          </span>
+          <input
+            id="otp-input"
+            type="text"
+            maxlength="8"
+            placeholder="선택/최대8자"
+            oninput="handleOtpInput(this.value)"
+            onchange="handleOtpInput(this.value)"
+            class="flex-1 min-w-0 border border-[#dddddd] focus:border-[#111111] rounded-full px-[18px] py-[10px] text-[14px] text-[#111111] outline-none transition"
+          />
+        </div>
+      </div>
+
+      <!-- 하단 액션 버튼 -->
+      <div class="mt-4 space-y-2.5">
+        <button
+          type="button"
+          onclick="showResultView()"
+          class="w-full py-[15px] bg-[#111111] hover:bg-[#262626] active:scale-[0.99] text-white rounded-full font-bold text-[16px] transition cursor-pointer"
+        >
+          결과 생성
+        </button>
+        <button
+          type="button"
+          onclick="resetAllValues()"
+          class="w-full py-[12px] bg-[#f5f5f5] hover:bg-[#ebebeb] text-[#555555] rounded-full font-semibold text-[14px] transition cursor-pointer"
+        >
+          초기화
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 결과 화면 (RESULT VIEW) ==================== -->
+    <div id="result-view" class="hidden">
+      <div class="w-full overflow-x-auto pb-2">
+        <div
+          id="result-capture-area"
+          class="bg-white min-w-[680px] max-w-[920px] mx-auto px-8 py-10 sm:px-11 sm:py-12 rounded-[24px] border border-[#eeeeee]"
+        >
+          <!-- 결과 상단 중앙 헤더 -->
+          <div class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]">
+            <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-none">
+              엩페스 왼른취향표
+            </h2>
+
+            <!-- OTP 입력 결과 배지 표시 -->
+            <div
+              id="result-otp-wrapper"
+              class="hidden mt-3 items-center justify-center gap-1.5"
+            >
+              <span
+                class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-[11px] font-bold leading-tight"
+              >
+                OTP
+              </span>
+              <span
+                id="result-otp-value"
+                class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full border border-[#d4d4d4] bg-[#fafafa] text-[12px] font-bold text-[#111111] leading-tight"
+              >
+              </span>
+            </div>
+          </div>
+
+          <!-- 결과 멤버별 2열 4행 그리드 -->
+          <div id="result-members-grid" class="grid grid-cols-2 gap-x-9 gap-y-7"></div>
+        </div>
+      </div>
+
+      <!-- 결과 하단 버튼 (수정하기 / 이미지 저장) -->
+      <div class="max-w-[600px] mx-auto mt-4 flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick="hideResultView()"
+          class="w-1/2 py-[14px] rounded-full border border-[#dddddd] bg-white hover:bg-[#f8f8f8] text-[#111111] font-bold text-[15px] transition cursor-pointer"
+        >
+          수정하기
+        </button>
+        <button
+          id="btn-download-img"
+          type="button"
+          onclick="downloadResultPng()"
+          class="w-1/2 py-[14px] rounded-full bg-[#111111] hover:bg-[#262626] text-white font-bold text-[15px] transition cursor-pointer"
+        >
+          이미지 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.title = '엩페스 왼른취향표';
+
+    /**
+     * [1~8번 고정 사진 URL 목록]
+     * 순서: 1=홍중, 2=성화, 3=윤호, 4=여상, 5=산, 6=민기, 7=우영, 8=종호
+     */
+    const PORTRAIT_URLS = {
+      1: 'https://i.ibb.co/Ng0W8gPf/1.jpg', // 홍중
+      2: 'https://i.ibb.co/6RS4d7j9/2.jpg', // 성화
+      3: 'https://i.ibb.co/s9s00cnP/3.jpg', // 윤호
+      4: 'https://i.ibb.co/hF66cgq2/4.jpg', // 여상
+      5: 'https://i.ibb.co/9mWZ77Vb/5.jpg', // 산
+      6: 'https://i.ibb.co/Zz166nfc/6.jpg', // 민기
+      7: 'https://i.ibb.co/S440DVZX/7.jpg', // 우영
+      8: 'https://i.ibb.co/TDJFj1kD/8.jpg', // 종호
+    };
+
+    function getFixedPortraitSrc(config) {
+      const customUrl = (PORTRAIT_URLS[config.order] || '').trim();
+      if (customUrl) {
+        return customUrl;
+      }
+      return createFallbackPortraitDataUrl(config);
+    }
+
+    function createFallbackPortraitDataUrl(config) {
+      try {
+        const canvas = document.createElement('canvas');
+        const size = 320;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, config.bgTop);
+        bgGrad.addColorStop(0.65, config.bgMid);
+        bgGrad.addColorStop(1, config.bgBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        const glow = ctx.createRadialGradient(size * 0.35, size * 0.25, 16, size * 0.45, size * 0.35, size * 0.65);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#e7c5b2';
+        ctx.beginPath();
+        ctx.roundRect(128, 178, 64, 68, 22);
+        ctx.fill();
+
+        ctx.fillStyle = '#121214';
+        ctx.beginPath();
+        ctx.moveTo(28, 320);
+        ctx.quadraticCurveTo(44, 222, 160, 214);
+        ctx.quadraticCurveTo(276, 222, 292, 320);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(56, 320);
+        ctx.lineTo(84, 246);
+        ctx.moveTo(264, 320);
+        ctx.lineTo(236, 246);
+        ctx.stroke();
+
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.roundRect(102, 194, 116, 48, 16);
+        ctx.fill();
+
+        ctx.strokeStyle = '#d4d4d8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(160, 198);
+        ctx.lineTo(160, 240);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(160 + (config.headTilt || 0), 124);
+        ctx.rotate(((config.headAngle || 0) * Math.PI) / 180);
+
+        ctx.fillStyle = '#f2d3c1';
+        ctx.beginPath();
+        ctx.moveTo(-58, -38);
+        ctx.quadraticCurveTo(-60, 32, -26, 62);
+        ctx.quadraticCurveTo(0, 74, 26, 62);
+        ctx.quadraticCurveTo(60, 32, 58, -38);
+        ctx.quadraticCurveTo(0, -76, -58, -38);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = config.hairColor;
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-42, -16);
+        ctx.quadraticCurveTo(-24, -23, -10, -15);
+        ctx.moveTo(10, -15);
+        ctx.quadraticCurveTo(24, -23, 42, -16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.ellipse(-25, -4, 11, 6.5, -0.06, 0, Math.PI * 2);
+        ctx.ellipse(25, -4, 11, 6.5, 0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-22, -6, 2.4, 0, Math.PI * 2);
+        ctx.arc(28, -6, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#c89b86';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(-2, 14);
+        ctx.quadraticCurveTo(2, 19, 7, 16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d97b77';
+        ctx.beginPath();
+        ctx.moveTo(-14, 34);
+        ctx.quadraticCurveTo(-5, 29, 0, 32);
+        ctx.quadraticCurveTo(5, 29, 14, 34);
+        ctx.quadraticCurveTo(0, 44, -14, 34);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = config.hairColor;
+        ctx.beginPath();
+        ctx.moveTo(-66, -12);
+        ctx.quadraticCurveTo(-72, -78, 0, -82);
+        ctx.quadraticCurveTo(72, -78, 66, -12);
+        ctx.lineTo(58, 12);
+        ctx.lineTo(44, -36);
+        ctx.lineTo(28, 10);
+        ctx.lineTo(14, -38);
+        ctx.lineTo(-2, 14);
+        ctx.lineTo(-18, -36);
+        ctx.lineTo(-34, 8);
+        ctx.lineTo(-48, -34);
+        ctx.lineTo(-60, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      } catch (err) {
+        return null;
+      }
+    }
+
+    const ATEEZ_MEMBERS = [
+      {
+        id: 'hongjoong',
+        order: 1,
+        name: '홍중',
+        en: 'HJ',
+        portrait: getFixedPortraitSrc({
+          order: 1,
+          hairColor: '#1f1b1d',
+          bgTop: '#f8fafc',
+          bgMid: '#e2e8f0',
+          bgBottom: '#cbd5e1',
+          headTilt: -4,
+          headAngle: 3,
+        }),
+        gradient: ['#1e293b', '#334155'],
+      },
+      {
+        id: 'seonghwa',
+        order: 2,
+        name: '성화',
+        en: 'SH',
+        portrait: getFixedPortraitSrc({
+          order: 2,
+          hairColor: '#3b1c20',
+          bgTop: '#f8fafc',
+          bgMid: '#e5e7eb',
+          bgBottom: '#d1d5db',
+          headTilt: 2,
+          headAngle: -2,
+        }),
+        gradient: ['#312e81', '#4f46e5'],
+      },
+      {
+        id: 'yunho',
+        order: 3,
+        name: '윤호',
+        en: 'YH',
+        portrait: getFixedPortraitSrc({
+          order: 3,
+          hairColor: '#e8c7be',
+          bgTop: '#f8fafc',
+          bgMid: '#e0e7ff',
+          bgBottom: '#c7d2fe',
+          headTilt: -3,
+          headAngle: 4,
+        }),
+        gradient: ['#0369a1', '#0284c7'],
+      },
+      {
+        id: 'yeosang',
+        order: 4,
+        name: '여상',
+        en: 'YS',
+        portrait: getFixedPortraitSrc({
+          order: 4,
+          hairColor: '#7c6f8a',
+          bgTop: '#f8fafc',
+          bgMid: '#e2e8f0',
+          bgBottom: '#cbd5e1',
+          headTilt: 3,
+          headAngle: -3,
+        }),
+        gradient: ['#065f46', '#059669'],
+      },
+      {
+        id: 'san',
+        order: 5,
+        name: '산',
+        en: 'SN',
+        portrait: getFixedPortraitSrc({
+          order: 5,
+          hairColor: '#16161a',
+          bgTop: '#f8fafc',
+          bgMid: '#e5e7eb',
+          bgBottom: '#cbd5e1',
+          headTilt: -2,
+          headAngle: -4,
+        }),
+        gradient: ['#4c1d95', '#7c3aed'],
+      },
+      {
+        id: 'mingi',
+        order: 6,
+        name: '민기',
+        en: 'MG',
+        portrait: getFixedPortraitSrc({
+          order: 6,
+          hairColor: '#231f20',
+          bgTop: '#f8fafc',
+          bgMid: '#e2e8f0',
+          bgBottom: '#cbd5e1',
+          headTilt: 0,
+          headAngle: 1,
+        }),
+        gradient: ['#9a3412', '#ea580c'],
+      },
+      {
+        id: 'wooyoung',
+        order: 7,
+        name: '우영',
+        en: 'WY',
+        portrait: getFixedPortraitSrc({
+          order: 7,
+          hairColor: '#1c1917',
+          bgTop: '#f8fafc',
+          bgMid: '#e0e7ff',
+          bgBottom: '#cbd5e1',
+          headTilt: 4,
+          headAngle: 5,
+        }),
+        gradient: ['#111827', '#374151'],
+      },
+      {
+        id: 'jongho',
+        order: 8,
+        name: '종호',
+        en: 'JH',
+        portrait: getFixedPortraitSrc({
+          order: 8,
+          hairColor: '#3b231b',
+          bgTop: '#f8fafc',
+          bgMid: '#e5e7eb',
+          bgBottom: '#d1d5db',
+          headTilt: -1,
+          headAngle: -2,
+        }),
+        gradient: ['#881337', '#be123c'],
+      },
+    ];
+
+    const state = {
+      otp: '',
+      members: ATEEZ_MEMBERS.map((m) => ({
+        ...m,
+        sliderPos: 50,
+        comment: '',
+        imgLoadFailed: false,
+      })),
+    };
+
+    let toastTimeout = null;
+
+    function calcRatio(sliderPos) {
+      const clamped = Math.max(0, Math.min(100, Number(sliderPos) || 0));
+      const topPercent = 100 - clamped;
+      const bottomPercent = clamped;
+      const barWidthPercent = 36;
+      const barLeftPercent = (clamped / 100) * (100 - barWidthPercent);
+
+      return {
+        topPercent,
+        bottomPercent,
+        barWidthPercent,
+        barLeftPercent,
+      };
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2200);
+    }
+
+    function handleOtpInput(val) {
+      state.otp = String(val || '').slice(0, 8);
+    }
+
+    function handlePortraitError(memberId) {
+      const member = state.members.find((m) => m.id === memberId);
+      if (member && !member.imgLoadFailed) {
+        member.imgLoadFailed = true;
+        renderMemberCards();
+        const resultEl = document.getElementById('result-view');
+        if (resultEl && !resultEl.classList.contains('hidden')) {
+          renderResultGrid();
+        }
+      }
+    }
+
+    function renderAvatarMarkup(member, sizePx = 44, showNameLabel = false) {
+      const activeImgSrc = !member.imgLoadFailed ? member.portrait : null;
+
+      if (activeImgSrc) {
+        return `<img
+          src="${activeImgSrc}"
+          alt="${member.name}"
+          crossOrigin="anonymous"
+          onerror="handlePortraitError('${member.id}')"
+          style="width:${sizePx}px;height:${sizePx}px;"
+          class="rounded-full object-cover object-top border border-[#e5e5e5] shrink-0 bg-[#f4f4f5] select-none"
+        />`;
+      }
+
+      const [c1, c2] = member.gradient;
+      return `
+        <div
+          style="width:${sizePx}px;height:${sizePx}px;background:linear-gradient(135deg, ${c1}, ${c2});"
+          class="rounded-full flex flex-col items-center justify-center text-white font-extrabold tracking-tight shrink-0 select-none"
+        >
+          <span class="${sizePx >= 80 ? 'text-[18px]' : 'text-[13px]'} leading-none">${member.en}</span>
+          ${
+            showNameLabel
+              ? `<span class="text-[11px] font-semibold opacity-90 mt-1">${member.name}</span>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function renderMemberCards() {
+      const container = document.getElementById('member-cards-container');
+      if (!container) return;
+
+      container.innerHTML = state.members
+        .map((member, index) => {
+          const { topPercent, bottomPercent } = calcRatio(member.sliderPos);
+          const commentLen = (member.comment || '').length;
+          const sliderBg = `linear-gradient(to right, #111111 0%, #111111 ${member.sliderPos}%, #e0e0e0 ${member.sliderPos}%, #e0e0e0 100%)`;
+
+          return `
+            <section
+              aria-label="${member.name} left right 설정"
+              class="bg-white border border-[#e8e8e8] rounded-[20px] p-5 mb-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]"
+            >
+              <div class="flex items-center gap-3 mb-4">
+                <div class="shrink-0">
+                  ${renderAvatarMarkup(member, 44, false)}
+                </div>
+                <span class="text-[16px] font-bold text-[#111111] tracking-tight">
+                  ${member.name}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3.5">
+                <div class="w-[46px] text-center shrink-0 select-none">
+                  <div class="text-[12px] font-semibold text-[#555555] leading-tight">left</div>
+                  <div
+                    id="top-pct-${index}"
+                    class="text-[14px] font-extrabold text-[#111111] leading-snug tabular-nums"
+                  >
+                    ${topPercent}%
+                  </div>
+                </div>
+
+                <div class="flex-1 flex items-center">
+                  <input
+                    id="slider-${index}"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="${member.sliderPos}"
+                    aria-label="${member.name} left right 비율"
+                    oninput="handleSliderChange(${index}, this.value)"
+                    style="background: ${sliderBg};"
+                    class="lr-slider"
+                  />
+                </div>
+
+                <div class="w-[46px] text-center shrink-0 select-none">
+                  <div class="text-[12px] font-semibold text-[#555555] leading-tight">right</div>
+                  <div
+                    id="bottom-pct-${index}"
+                    class="text-[14px] font-extrabold text-[#111111] leading-snug tabular-nums"
+                  >
+                    ${bottomPercent}%
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <textarea
+                  rows="3"
+                  maxlength="100"
+                  placeholder="당신의 캐해를 펼쳐보세요."
+                  oninput="handleCommentChange(${index}, this.value)"
+                  class="w-full h-[84px] resize-none border border-[#e0e0e0] focus:border-[#111111] rounded-[14px] p-3 text-[13px] leading-relaxed text-[#111111] outline-none transition"
+                >${escapeHtml(member.comment || '')}</textarea>
+                <div
+                  id="char-count-${index}"
+                  class="text-right text-[11px] text-[#999999] mt-1 tabular-nums"
+                >
+                  ${commentLen} / 100
+                </div>
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function handleSliderChange(index, rawValue) {
+      const pos = Math.max(0, Math.min(100, parseInt(rawValue, 10) || 0));
+      state.members[index].sliderPos = pos;
+
+      const { topPercent, bottomPercent } = calcRatio(pos);
+      const topEl = document.getElementById(`top-pct-${index}`);
+      const bottomEl = document.getElementById(`bottom-pct-${index}`);
+      const sliderEl = document.getElementById(`slider-${index}`);
+
+      if (topEl) topEl.textContent = `${topPercent}%`;
+      if (bottomEl) bottomEl.textContent = `${bottomPercent}%`;
+      if (sliderEl) {
+        sliderEl.style.background = `linear-gradient(to right, #111111 0%, #111111 ${pos}%, #e0e0e0 ${pos}%, #e0e0e0 100%)`;
+      }
+    }
+
+    function handleCommentChange(index, value) {
+      const trimmed = String(value || '').slice(0, 100);
+      state.members[index].comment = trimmed;
+      const countEl = document.getElementById(`char-count-${index}`);
+      if (countEl) {
+        countEl.textContent = `${trimmed.length} / 100`;
+      }
+    }
+
+    function renderResultGrid() {
+      const gridEl = document.getElementById('result-members-grid');
+      const otpWrapper = document.getElementById('result-otp-wrapper');
+      const otpValue = document.getElementById('result-otp-value');
+      const otpInputEl = document.getElementById('otp-input');
+      if (!gridEl) return;
+
+      if (otpInputEl) {
+        state.otp = String(otpInputEl.value || '').slice(0, 8);
+      }
+      const trimmedOtp = (state.otp || '').trim();
+
+      if (otpWrapper && otpValue) {
+        if (trimmedOtp) {
+          otpValue.textContent = trimmedOtp;
+          otpWrapper.classList.remove('hidden');
+          otpWrapper.classList.add('flex');
+        } else {
+          otpWrapper.classList.add('hidden');
+          otpWrapper.classList.remove('flex');
+        }
+      }
+
+      gridEl.innerHTML = state.members
+        .map((member) => {
+          const { barWidthPercent, barLeftPercent } = calcRatio(member.sliderPos);
+
+          return `
+            <div class="flex items-start gap-4 p-4 rounded-[20px] border border-[#efefef] bg-[#fcfcfc]">
+              <div class="pt-0.5 shrink-0">
+                ${renderAvatarMarkup(member, 96, true)}
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2.5 mb-2.5">
+                  <div class="text-center leading-tight shrink-0 w-[34px]">
+                    <div class="text-[11px] font-semibold text-[#666666]">left</div>
+                  </div>
+
+                  <div
+                    class="relative flex-1 h-[12px] rounded-full bg-[#e5e5e5] overflow-hidden"
+                  >
+                    <div
+                      style="width:${barWidthPercent}%;left:${barLeftPercent}%;"
+                      class="absolute top-0 bottom-0 rounded-full bg-[#111111]"
+                    ></div>
+                  </div>
+
+                  <div class="text-center leading-tight shrink-0 w-[36px]">
+                    <div class="text-[11px] font-semibold text-[#666666]">right</div>
+                  </div>
+                </div>
+
+                <div
+                  class="w-full min-h-[90px] rounded-[16px] border border-[#d4d4d4] bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-[#111111] whitespace-pre-wrap break-words"
+                >${escapeHtml(member.comment || '')}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function showResultView() {
+      renderResultGrid();
+      document.getElementById('editor-view').classList.add('hidden');
+      document.getElementById('result-view').classList.remove('hidden');
+
+      const wrapper = document.getElementById('app-wrapper');
+      if (wrapper) {
+        wrapper.classList.remove('max-w-[600px]');
+        wrapper.classList.add('max-w-[960px]');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideResultView() {
+      document.getElementById('result-view').classList.add('hidden');
+      document.getElementById('editor-view').classList.remove('hidden');
+
+      const wrapper = document.getElementById('app-wrapper');
+      if (wrapper) {
+        wrapper.classList.remove('max-w-[960px]');
+        wrapper.classList.add('max-w-[600px]');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetAllValues() {
+      state.otp = '';
+      state.members.forEach((m) => {
+        m.sliderPos = 50;
+        m.comment = '';
+      });
+
+      const otpInput = document.getElementById('otp-input');
+      if (otpInput) otpInput.value = '';
+
+      const otpWrapper = document.getElementById('result-otp-wrapper');
+      if (otpWrapper) {
+        otpWrapper.classList.add('hidden');
+        otpWrapper.classList.remove('flex');
+      }
+
+      renderMemberCards();
+      showToast('모든 항목이 초기화되었습니다.');
+    }
+
+    async function downloadResultPng() {
+      const targetEl = document.getElementById('result-capture-area');
+      const btn = document.getElementById('btn-download-img');
+      if (!targetEl || typeof html2canvas !== 'function') {
+        showToast('이미지 저장 기능을 준비할 수 없습니다.');
+        return;
+      }
+
+      const originalText = btn ? btn.textContent : '이미지 저장';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+      }
+
+      try {
+        const canvas = await html2canvas(targetEl, {
+          backgroundColor: '#ffffff',
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+        });
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = 'ateez_lr_chart.png';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast('ateez_lr_chart.png 이미지가 저장되었습니다.');
+      } catch (err) {
+        showToast('이미지 저장 중 문제가 발생했습니다.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
+    }
+
+    renderMemberCards();
+  </script>
+</body>
+</html>
