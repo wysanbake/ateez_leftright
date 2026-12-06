@@ -48,18 +48,16 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* PC 결과 화면 비율을 고정한 채 전체 판을 통째로 스케일 축소 */
+    /* PC 결과 화면 비율을 고정한 채 잘림 없이 스케일 축소 */
     #result-scale-stage {
       width: 100%;
       overflow: hidden;
-      display: flex;
-      justify-content: center;
+      position: relative;
     }
 
     #result-capture-area {
       width: 820px;
-      flex-shrink: 0;
-      transform-origin: top center;
+      transform-origin: top left;
     }
 
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
@@ -772,10 +770,14 @@
       if (!stageEl || !targetEl || !resultView || resultView.classList.contains('hidden')) return;
 
       const baseWidth = 820;
-      const availableWidth = Math.max(240, window.innerWidth - 24);
-      const scale = Math.min(1, availableWidth / baseWidth);
+      const stageWidth = stageEl.clientWidth || Math.max(240, window.innerWidth - 24);
+      const scale = Math.min(1, stageWidth / baseWidth);
+      const scaledWidth = baseWidth * scale;
+      const leftOffset = Math.max(0, (stageWidth - scaledWidth) / 2);
 
       targetEl.style.transform = `scale(${scale})`;
+      targetEl.style.marginLeft = `${leftOffset}px`;
+
       const unscaledHeight = targetEl.scrollHeight || targetEl.offsetHeight;
       stageEl.style.height = `${Math.ceil(unscaledHeight * scale) + 8}px`;
     }
@@ -935,8 +937,10 @@
       }
 
       const prevTransform = targetEl.style.transform;
+      const prevMarginLeft = targetEl.style.marginLeft;
       const prevStageHeight = stageEl ? stageEl.style.height : '';
       targetEl.style.transform = 'scale(1)';
+      targetEl.style.marginLeft = '0px';
       if (stageEl) {
         stageEl.style.height = 'auto';
       }
@@ -984,6 +988,7 @@
         showToast('외부 사진 보안 제한으로 자동 저장이 막혔습니다. 화면 캡처를 이용해 주세요.');
       } finally {
         targetEl.style.transform = prevTransform;
+        targetEl.style.marginLeft = prevMarginLeft;
         if (stageEl) {
           stageEl.style.height = prevStageHeight;
         }
