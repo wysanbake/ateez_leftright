@@ -48,17 +48,15 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 스마트폰에서도 PC와 동일한 2열 결과 비율 유지 + 가로스크롤 방지 */
+    /* PC 결과 화면 비율을 기준으로 고정 후 모바일에서 전체 통째로 축소 */
     #result-capture-area {
-      width: 680px;
-      max-width: 100%;
+      width: 820px;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 860px) {
       #result-capture-area {
-        width: 680px;
-        max-width: none;
-        zoom: calc((100vw - 32px) / 680);
+        zoom: calc((100vw - 24px) / 820);
       }
     }
 
@@ -123,7 +121,7 @@
 </head>
 <body>
   <!-- 반응형 컨테이너 -->
-  <div id="app-wrapper" class="w-full max-w-[600px] mx-auto px-4 py-6 overflow-x-clip transition-all">
+  <div id="app-wrapper" class="w-full max-w-[600px] mx-auto px-3 py-6 overflow-x-clip transition-all">
     <!-- 알림 토스트 -->
     <div
       id="toast-banner"
