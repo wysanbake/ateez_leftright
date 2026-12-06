@@ -60,24 +60,22 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지: 화면에서는 정중앙, html2canvas 저장 시에도 중앙에 오도록 구성 */
+    /* 결과 OTP 배지: PC와 모바일 html2canvas 모두 알약 배경/테두리가 유지되도록 inline-block 사용 */
     #result-otp-wrapper {
       display: none;
-      margin: 18px auto 0 auto;
-      width: fit-content;
-      border-collapse: separate;
-      border-spacing: 8px 0;
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0;
     }
 
     #result-otp-wrapper.is-visible {
-      display: table;
+      display: block;
     }
 
     .result-otp-pill {
-      display: table-cell;
+      display: inline-block;
       vertical-align: middle;
-      height: 28px;
-      padding: 0 14px;
+      padding: 6px 15px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 700;
@@ -86,17 +84,13 @@
       text-align: center;
     }
 
-    .result-otp-pill-inner {
-      display: inline-block;
-      line-height: 1.2;
-    }
-
     .result-otp-label {
       background-color: #111111;
       color: #ffffff;
     }
 
     .result-otp-text {
+      margin-left: 8px;
       background-color: #fafafa;
       color: #111111;
       border: 1px solid #d4d4d4;
@@ -242,12 +236,8 @@
 
             <!-- OTP 입력 결과 배지 표시 -->
             <div id="result-otp-wrapper">
-              <span class="result-otp-pill result-otp-label">
-                <span class="result-otp-pill-inner">OTP</span>
-              </span>
-              <span class="result-otp-pill result-otp-text">
-                <span id="result-otp-value" class="result-otp-pill-inner"></span>
-              </span>
+              <span class="result-otp-pill result-otp-label">OTP</span>
+              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
             </div>
           </div>
 
@@ -988,22 +978,19 @@
           onclone: (clonedDoc) => {
             const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
             if (clonedWrapper && clonedWrapper.classList.contains('is-visible')) {
-              clonedWrapper.style.display = 'table';
+              clonedWrapper.style.display = 'block';
               clonedWrapper.style.marginTop = '18px';
+              clonedWrapper.style.textAlign = 'center';
             }
             const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
             clonedPills.forEach((pill) => {
-              pill.style.display = 'table-cell';
+              pill.style.display = 'inline-block';
               pill.style.verticalAlign = 'middle';
-              pill.style.height = '28px';
-              pill.style.paddingTop = '0px';
+              pill.style.paddingTop = '6px';
               pill.style.paddingBottom = '6px';
-              pill.style.lineHeight = '1.15';
-            });
-            const clonedInners = clonedDoc.querySelectorAll('.result-otp-pill-inner');
-            clonedInners.forEach((inner) => {
-              inner.style.position = 'relative';
-              inner.style.top = '-2px';
+              pill.style.paddingLeft = '15px';
+              pill.style.paddingRight = '15px';
+              pill.style.lineHeight = '1.2';
             });
           },
         });
@@ -1058,4 +1045,3 @@
   </script>
 </body>
 </html>
-
