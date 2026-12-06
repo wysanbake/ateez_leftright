@@ -36,13 +36,30 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html,
     body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      overflow-x: clip;
       background-color: #ffffff;
       color: #111111;
       font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* 스마트폰에서도 PC와 동일한 2열 결과 비율 유지 + 가로스크롤 방지 */
+    #result-capture-area {
+      width: 680px;
+      max-width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      #result-capture-area {
+        width: 680px;
+        max-width: none;
+        zoom: calc((100vw - 32px) / 680);
+      }
     }
 
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
@@ -106,7 +123,7 @@
 </head>
 <body>
   <!-- 반응형 컨테이너 -->
-  <div id="app-wrapper" class="w-full max-w-[600px] mx-auto px-4 py-6 transition-all">
+  <div id="app-wrapper" class="w-full max-w-[600px] mx-auto px-4 py-6 overflow-x-clip transition-all">
     <!-- 알림 토스트 -->
     <div
       id="toast-banner"
@@ -171,11 +188,11 @@
     </div>
 
     <!-- ==================== 결과 화면 (RESULT VIEW) ==================== -->
-    <div id="result-view" class="hidden">
-      <div class="w-full overflow-x-auto pb-2">
+    <div id="result-view" class="hidden overflow-x-clip">
+      <div class="w-full overflow-x-clip pb-2 flex justify-center">
         <div
           id="result-capture-area"
-          class="bg-white min-w-[680px] max-w-[920px] mx-auto px-8 py-10 sm:px-11 sm:py-12 rounded-[24px] border border-[#eeeeee]"
+          class="bg-white mx-auto px-8 py-10 sm:px-11 sm:py-12 rounded-[24px] border border-[#eeeeee]"
         >
           <!-- 결과 상단 중앙 헤더 -->
           <div class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]">
@@ -894,6 +911,9 @@
         btn.textContent = '저장 중...';
       }
 
+      const prevZoom = targetEl.style.zoom;
+      targetEl.style.zoom = '1';
+
       try {
         const canvas = await html2canvas(targetEl, {
           backgroundColor: '#ffffff',
@@ -936,6 +956,7 @@
       } catch (err) {
         showToast('외부 사진 보안 제한으로 자동 저장이 막혔습니다. 화면 캡처를 이용해 주세요.');
       } finally {
+        targetEl.style.zoom = prevZoom;
         if (btn) {
           btn.disabled = false;
           btn.textContent = originalText;
