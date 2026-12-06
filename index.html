@@ -60,7 +60,7 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지: html2canvas에서도 세로 중앙 정렬이 흔들리지 않도록 table-cell 사용 */
+    /* 결과 OTP 배지: 화면에서는 정중앙, html2canvas 저장 시에도 중앙에 오도록 구성 */
     #result-otp-wrapper {
       display: none;
       margin: 18px auto 0 auto;
@@ -84,6 +84,11 @@
       line-height: 1.2;
       white-space: nowrap;
       text-align: center;
+    }
+
+    .result-otp-pill-inner {
+      display: inline-block;
+      line-height: 1.2;
     }
 
     .result-otp-label {
@@ -237,8 +242,12 @@
 
             <!-- OTP 입력 결과 배지 표시 -->
             <div id="result-otp-wrapper">
-              <span class="result-otp-pill result-otp-label">OTP</span>
-              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
+              <span class="result-otp-pill result-otp-label">
+                <span class="result-otp-pill-inner">OTP</span>
+              </span>
+              <span class="result-otp-pill result-otp-text">
+                <span id="result-otp-value" class="result-otp-pill-inner"></span>
+              </span>
             </div>
           </div>
 
@@ -987,7 +996,14 @@
               pill.style.display = 'table-cell';
               pill.style.verticalAlign = 'middle';
               pill.style.height = '28px';
-              pill.style.lineHeight = '1.2';
+              pill.style.paddingTop = '0px';
+              pill.style.paddingBottom = '6px';
+              pill.style.lineHeight = '1.15';
+            });
+            const clonedInners = clonedDoc.querySelectorAll('.result-otp-pill-inner');
+            clonedInners.forEach((inner) => {
+              inner.style.position = 'relative';
+              inner.style.top = '-2px';
             });
           },
         });
