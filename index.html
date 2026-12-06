@@ -60,22 +60,17 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지: PC와 모바일 html2canvas 모두 알약 배경/테두리가 유지되도록 inline-block 사용 */
+    /* 결과 OTP 배지 */
     #result-otp-wrapper {
-      display: none;
-      margin-top: 18px;
-      text-align: center;
-      font-size: 0;
-    }
-
-    #result-otp-wrapper.is-visible {
-      display: block;
+      margin-top: 20px;
     }
 
     .result-otp-pill {
-      display: inline-block;
-      vertical-align: middle;
-      padding: 6px 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 15px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 700;
@@ -90,7 +85,6 @@
     }
 
     .result-otp-text {
-      margin-left: 8px;
       background-color: #fafafa;
       color: #111111;
       border: 1px solid #d4d4d4;
@@ -235,7 +229,10 @@
             </h2>
 
             <!-- OTP 입력 결과 배지 표시 -->
-            <div id="result-otp-wrapper">
+            <div
+              id="result-otp-wrapper"
+              class="hidden items-center justify-center gap-2"
+            >
               <span class="result-otp-pill result-otp-label">OTP</span>
               <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
             </div>
@@ -822,10 +819,12 @@
       if (otpWrapper && otpValue) {
         if (trimmedOtp) {
           otpValue.textContent = trimmedOtp;
-          otpWrapper.classList.add('is-visible');
+          otpWrapper.classList.remove('hidden');
+          otpWrapper.classList.add('flex');
         } else {
           otpValue.textContent = '';
-          otpWrapper.classList.remove('is-visible');
+          otpWrapper.classList.add('hidden');
+          otpWrapper.classList.remove('flex');
         }
       }
 
@@ -913,7 +912,8 @@
 
       const otpWrapper = document.getElementById('result-otp-wrapper');
       if (otpWrapper) {
-        otpWrapper.classList.remove('is-visible');
+        otpWrapper.classList.add('hidden');
+        otpWrapper.classList.remove('flex');
       }
 
       renderMemberCards();
@@ -942,6 +942,57 @@
         URL.revokeObjectURL(currentPreviewBlobUrl);
         currentPreviewBlobUrl = null;
       }
+    }
+
+    function buildOtpSvgBadge(clonedDoc, text, isLabel) {
+      const cleanText = String(text || '');
+      let textWidth = 0;
+      for (const ch of cleanText) {
+        if (/[A-Za-z0-9]/.test(ch)) {
+          textWidth += 8.2;
+        } else if (/\s/.test(ch)) {
+          textWidth += 5;
+        } else {
+          textWidth += 13.5;
+        }
+      }
+      const width = Math.max(54, Math.ceil(textWidth + 32));
+      const height = 28;
+      const radius = height / 2;
+
+      const svg = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', String(width));
+      svg.setAttribute('height', String(height));
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.style.display = 'inline-block';
+      svg.style.verticalAlign = 'middle';
+
+      const rect = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', isLabel ? '0' : '0.5');
+      rect.setAttribute('y', isLabel ? '0' : '0.5');
+      rect.setAttribute('width', String(isLabel ? width : width - 1));
+      rect.setAttribute('height', String(isLabel ? height : height - 1));
+      rect.setAttribute('rx', String(radius));
+      rect.setAttribute('ry', String(radius));
+      rect.setAttribute('fill', isLabel ? '#111111' : '#fafafa');
+      if (!isLabel) {
+        rect.setAttribute('stroke', '#d4d4d4');
+        rect.setAttribute('stroke-width', '1');
+      }
+
+      const textEl = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'text');
+      textEl.setAttribute('x', String(width / 2));
+      textEl.setAttribute('y', String(height / 2 + 4.5));
+      textEl.setAttribute('text-anchor', 'middle');
+      textEl.setAttribute('fill', isLabel ? '#ffffff' : '#111111');
+      textEl.setAttribute('font-family', "'Pretendard', 'Noto Sans KR', sans-serif");
+      textEl.setAttribute('font-size', '12');
+      textEl.setAttribute('font-weight', '700');
+      textEl.textContent = cleanText;
+
+      svg.appendChild(rect);
+      svg.appendChild(textEl);
+      return svg;
     }
 
     async function downloadResultPng() {
@@ -977,21 +1028,22 @@
           logging: false,
           onclone: (clonedDoc) => {
             const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
-            if (clonedWrapper && clonedWrapper.classList.contains('is-visible')) {
+            const clonedValue = clonedDoc.getElementById('result-otp-value');
+            if (clonedWrapper && !clonedWrapper.classList.contains('hidden')) {
+              const otpText = clonedValue ? clonedValue.textContent : '';
+              clonedWrapper.className = '';
               clonedWrapper.style.display = 'block';
-              clonedWrapper.style.marginTop = '18px';
+              clonedWrapper.style.marginTop = '20px';
               clonedWrapper.style.textAlign = 'center';
+
+              const labelSvg = buildOtpSvgBadge(clonedDoc, 'OTP', true);
+              const valueSvg = buildOtpSvgBadge(clonedDoc, otpText, false);
+              valueSvg.style.marginLeft = '8px';
+
+              clonedWrapper.innerHTML = '';
+              clonedWrapper.appendChild(labelSvg);
+              clonedWrapper.appendChild(valueSvg);
             }
-            const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
-            clonedPills.forEach((pill) => {
-              pill.style.display = 'inline-block';
-              pill.style.verticalAlign = 'middle';
-              pill.style.paddingTop = '6px';
-              pill.style.paddingBottom = '6px';
-              pill.style.paddingLeft = '15px';
-              pill.style.paddingRight = '15px';
-              pill.style.lineHeight = '1.2';
-            });
           },
         });
 
