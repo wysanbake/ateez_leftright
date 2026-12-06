@@ -70,7 +70,7 @@
       align-items: center;
       justify-content: center;
       height: 28px;
-      padding: 0 15px;
+      padding: 0 18px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 700;
@@ -944,58 +944,6 @@
       }
     }
 
-    function buildOtpSvgBadge(clonedDoc, text, isLabel) {
-      const cleanText = String(text || '');
-      let textWidth = 0;
-      for (const ch of cleanText) {
-        if (/[A-Za-z0-9]/.test(ch)) {
-          textWidth += 9.5;
-        } else if (/\s/.test(ch)) {
-          textWidth += 6;
-        } else {
-          textWidth += 16;
-        }
-      }
-      const width = Math.max(64, Math.ceil(textWidth + 48));
-      const height = 30;
-      const radius = height / 2;
-
-      const svg = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('width', String(width));
-      svg.setAttribute('height', String(height));
-      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      svg.style.display = 'inline-block';
-      svg.style.verticalAlign = 'middle';
-      svg.style.overflow = 'visible';
-
-      const rect = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', '1');
-      rect.setAttribute('y', '1');
-      rect.setAttribute('width', String(width - 2));
-      rect.setAttribute('height', String(height - 2));
-      rect.setAttribute('rx', String(radius - 1));
-      rect.setAttribute('ry', String(radius - 1));
-      rect.setAttribute('fill', isLabel ? '#111111' : '#fafafa');
-      if (!isLabel) {
-        rect.setAttribute('stroke', '#d4d4d4');
-        rect.setAttribute('stroke-width', '1');
-      }
-
-      const textEl = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'text');
-      textEl.setAttribute('x', String(width / 2));
-      textEl.setAttribute('y', String(height / 2 + 4.5));
-      textEl.setAttribute('text-anchor', 'middle');
-      textEl.setAttribute('fill', isLabel ? '#ffffff' : '#111111');
-      textEl.setAttribute('font-family', "'Pretendard', 'Noto Sans KR', sans-serif");
-      textEl.setAttribute('font-size', '12');
-      textEl.setAttribute('font-weight', '700');
-      textEl.textContent = cleanText;
-
-      svg.appendChild(rect);
-      svg.appendChild(textEl);
-      return svg;
-    }
-
     async function downloadResultPng() {
       const stageEl = document.getElementById('result-scale-stage');
       const targetEl = document.getElementById('result-capture-area');
@@ -1029,22 +977,27 @@
           logging: false,
           onclone: (clonedDoc) => {
             const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
-            const clonedValue = clonedDoc.getElementById('result-otp-value');
             if (clonedWrapper && !clonedWrapper.classList.contains('hidden')) {
-              const otpText = clonedValue ? clonedValue.textContent : '';
               clonedWrapper.className = '';
               clonedWrapper.style.display = 'block';
               clonedWrapper.style.marginTop = '20px';
               clonedWrapper.style.textAlign = 'center';
-
-              const labelSvg = buildOtpSvgBadge(clonedDoc, 'OTP', true);
-              const valueSvg = buildOtpSvgBadge(clonedDoc, otpText, false);
-              valueSvg.style.marginLeft = '8px';
-
-              clonedWrapper.innerHTML = '';
-              clonedWrapper.appendChild(labelSvg);
-              clonedWrapper.appendChild(valueSvg);
             }
+            const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
+            clonedPills.forEach((pill, idx) => {
+              pill.style.display = 'inline-block';
+              pill.style.verticalAlign = 'middle';
+              pill.style.height = 'auto';
+              pill.style.lineHeight = '1.2';
+              pill.style.paddingTop = '6px';
+              pill.style.paddingBottom = '8px';
+              pill.style.paddingLeft = '20px';
+              pill.style.paddingRight = '20px';
+              pill.style.borderRadius = '14px';
+              if (idx > 0) {
+                pill.style.marginLeft = '8px';
+              }
+            });
           },
         });
 
