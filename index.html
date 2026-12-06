@@ -223,7 +223,10 @@
           class="bg-white px-8 py-10 sm:px-11 sm:py-12 rounded-[24px] border border-[#eeeeee]"
         >
           <!-- 결과 상단 중앙 헤더 -->
-          <div class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]">
+          <div
+            id="result-header-box"
+            class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]"
+          >
             <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-[1.35]">
               엩페스 왼른취향표
             </h2>
@@ -944,9 +947,88 @@
       }
     }
 
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, h / 2, w / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function stampOtpBadgesOnCanvas(canvas, otpText, headerRect, captureRect, scaleFactor) {
+      const cleanOtp = String(otpText || '').trim();
+      if (!cleanOtp || !headerRect || !captureRect) return canvas;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return canvas;
+
+      const relCenterX = (headerRect.left + headerRect.width / 2 - captureRect.left) * scaleFactor;
+      const relHeaderBottom = (headerRect.bottom - captureRect.top) * scaleFactor;
+
+      const badgeH = 28 * scaleFactor;
+      const padX = 16 * scaleFactor;
+      const gap = 8 * scaleFactor;
+      const fontPx = 12 * scaleFactor;
+      const fontSpec = `700 ${fontPx}px 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif`;
+
+      ctx.save();
+      ctx.font = fontSpec;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+
+      const labelText = 'OTP';
+      const labelW = Math.max(54 * scaleFactor, ctx.measureText(labelText).width + padX * 2);
+      const valueW = Math.max(54 * scaleFactor, ctx.measureText(cleanOtp).width + padX * 2);
+
+      const totalW = labelW + gap + valueW;
+      const startX = relCenterX - totalW / 2;
+      const badgeY = relHeaderBottom - 54 * scaleFactor;
+
+      // 흰 배경으로 기존 html2canvas OTP 영역 덮기
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(
+        relCenterX - (totalW / 2 + 24 * scaleFactor),
+        badgeY - 6 * scaleFactor,
+        totalW + 48 * scaleFactor,
+        badgeH + 12 * scaleFactor
+      );
+
+      // 검정 OTP 배지
+      drawRoundedRect(ctx, startX, badgeY, labelW, badgeH, badgeH / 2);
+      ctx.fillStyle = '#111111';
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(labelText, startX + labelW / 2, badgeY + badgeH / 2 + 0.5 * scaleFactor);
+
+      // 입력값 알약 배지
+      const valueX = startX + labelW + gap;
+      drawRoundedRect(ctx, valueX, badgeY, valueW, badgeH, badgeH / 2);
+      ctx.fillStyle = '#fafafa';
+      ctx.fill();
+      ctx.lineWidth = 1 * scaleFactor;
+      ctx.strokeStyle = '#d4d4d4';
+      ctx.stroke();
+
+      ctx.fillStyle = '#111111';
+      ctx.fillText(cleanOtp, valueX + valueW / 2, badgeY + badgeH / 2 + 0.5 * scaleFactor);
+
+      ctx.restore();
+      return canvas;
+    }
+
     async function downloadResultPng() {
       const stageEl = document.getElementById('result-scale-stage');
       const targetEl = document.getElementById('result-capture-area');
+      const headerEl = document.getElementById('result-header-box');
+      const otpInputEl = document.getElementById('otp-input');
       const btn = document.getElementById('btn-download-img');
       if (!targetEl || typeof html2canvas !== 'function') {
         showToast('이미지 저장 기능을 준비할 수 없습니다.');
@@ -968,38 +1050,21 @@
         stageEl.style.height = 'auto';
       }
 
+      const captureRect = targetEl.getBoundingClientRect();
+      const headerRect = headerEl ? headerEl.getBoundingClientRect() : null;
+      const otpText = otpInputEl ? String(otpInputEl.value || '').slice(0, 8) : state.otp;
+      const scaleFactor = 2;
+
       try {
         const canvas = await html2canvas(targetEl, {
           backgroundColor: '#ffffff',
-          scale: 2,
+          scale: scaleFactor,
           useCORS: true,
           allowTaint: false,
           logging: false,
-          onclone: (clonedDoc) => {
-            const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
-            if (clonedWrapper && !clonedWrapper.classList.contains('hidden')) {
-              clonedWrapper.className = '';
-              clonedWrapper.style.display = 'block';
-              clonedWrapper.style.marginTop = '20px';
-              clonedWrapper.style.textAlign = 'center';
-            }
-            const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
-            clonedPills.forEach((pill, idx) => {
-              pill.style.display = 'inline-block';
-              pill.style.verticalAlign = 'middle';
-              pill.style.height = 'auto';
-              pill.style.lineHeight = '1.2';
-              pill.style.paddingTop = '6px';
-              pill.style.paddingBottom = '8px';
-              pill.style.paddingLeft = '20px';
-              pill.style.paddingRight = '20px';
-              pill.style.borderRadius = '14px';
-              if (idx > 0) {
-                pill.style.marginLeft = '8px';
-              }
-            });
-          },
         });
+
+        stampOtpBadgesOnCanvas(canvas, otpText, headerRect, captureRect, scaleFactor);
 
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
