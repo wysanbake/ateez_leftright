@@ -558,6 +558,7 @@
     };
 
     let toastTimeout = null;
+    let currentPreviewBlobUrl = null;
 
     function calcRatio(sliderPos) {
       const clamped = Math.max(0, Math.min(100, Number(sliderPos) || 0));
@@ -855,19 +856,27 @@
       showToast('모든 항목이 초기화되었습니다.');
     }
 
-    function openSavePreviewModal(dataUrl) {
+    function openSavePreviewModal(imgSrc) {
       const modal = document.getElementById('save-preview-modal');
       const img = document.getElementById('save-preview-img');
       if (modal && img) {
-        img.src = dataUrl;
+        img.src = imgSrc;
         modal.classList.remove('hidden');
       }
     }
 
     function closeSavePreviewModal() {
       const modal = document.getElementById('save-preview-modal');
+      const img = document.getElementById('save-preview-img');
       if (modal) {
         modal.classList.add('hidden');
+      }
+      if (img) {
+        img.src = '';
+      }
+      if (currentPreviewBlobUrl) {
+        URL.revokeObjectURL(currentPreviewBlobUrl);
+        currentPreviewBlobUrl = null;
       }
     }
 
@@ -894,24 +903,36 @@
           logging: false,
         });
 
-        const dataUrl = canvas.toDataURL('image/png');
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-        if (!isMobile) {
-          const link = document.createElement('a');
-          link.download = 'ateez_lr_chart.png';
-          link.href = dataUrl;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast('ateez_lr_chart.png 이미지가 저장되었습니다.');
-        }
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            showToast('이미지 변환에 실패했습니다.');
+            return;
+          }
 
-        // 모바일 브라우저에서는 자동 다운로드가 막히는 경우가 많아 미리보기 모달로도 띄움
-        if (isMobile) {
-          openSavePreviewModal(dataUrl);
-          showToast('이미지를 길게 눌러 저장해 주세요.');
-        }
+          if (currentPreviewBlobUrl) {
+            URL.revokeObjectURL(currentPreviewBlobUrl);
+            currentPreviewBlobUrl = null;
+          }
+
+          const blobUrl = URL.createObjectURL(blob);
+
+          if (isMobile) {
+            currentPreviewBlobUrl = blobUrl;
+            openSavePreviewModal(blobUrl);
+            showToast('이미지를 길게 눌러 저장해 주세요.');
+          } else {
+            const link = document.createElement('a');
+            link.download = 'ateez_lr_chart.png';
+            link.href = blobUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('ateez_lr_chart.png 이미지가 저장되었습니다.');
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+          }
+        }, 'image/png');
       } catch (err) {
         showToast('외부 사진 보안 제한으로 자동 저장이 막혔습니다. 화면 캡처를 이용해 주세요.');
       } finally {
@@ -926,4 +947,3 @@
   </script>
 </body>
 </html>
-
