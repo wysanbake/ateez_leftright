@@ -60,24 +60,15 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지: 알약 박스 안에 글자를 정중앙 고정해 html2canvas 밀림 방지 */
+    /* 결과 OTP 배지: html2canvas 캡처 시에도 글자가 배지 아래로 밀리지 않도록 설정 */
     .result-otp-pill {
-      position: relative;
       display: inline-block;
       vertical-align: middle;
-      height: 24px;
-      padding: 0 12px;
+      padding: 6px 13px;
       border-radius: 9999px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .result-otp-pill > span {
-      position: relative;
-      display: inline-block;
       font-size: 12px;
       font-weight: 700;
-      line-height: 24px;
+      line-height: 1.25;
       white-space: nowrap;
     }
 
@@ -235,12 +226,8 @@
               id="result-otp-wrapper"
               class="hidden mt-3 items-center justify-center gap-2"
             >
-              <div class="result-otp-pill result-otp-label">
-                <span>OTP</span>
-              </div>
-              <div class="result-otp-pill result-otp-text">
-                <span id="result-otp-value"></span>
-              </div>
+              <span class="result-otp-pill result-otp-label">OTP</span>
+              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
             </div>
           </div>
 
@@ -980,6 +967,18 @@
           useCORS: true,
           allowTaint: false,
           logging: false,
+          onclone: (clonedDoc) => {
+            const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
+            clonedPills.forEach((pill) => {
+              pill.style.display = 'inline-block';
+              pill.style.verticalAlign = 'middle';
+              pill.style.paddingTop = '6px';
+              pill.style.paddingBottom = '6px';
+              pill.style.paddingLeft = '13px';
+              pill.style.paddingRight = '13px';
+              pill.style.lineHeight = '1.25';
+            });
+          },
         });
 
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
