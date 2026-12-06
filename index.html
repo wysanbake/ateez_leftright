@@ -949,15 +949,15 @@
       let textWidth = 0;
       for (const ch of cleanText) {
         if (/[A-Za-z0-9]/.test(ch)) {
-          textWidth += 8.2;
+          textWidth += 9.5;
         } else if (/\s/.test(ch)) {
-          textWidth += 5;
+          textWidth += 6;
         } else {
-          textWidth += 13.5;
+          textWidth += 16;
         }
       }
-      const width = Math.max(54, Math.ceil(textWidth + 32));
-      const height = 28;
+      const width = Math.max(64, Math.ceil(textWidth + 48));
+      const height = 30;
       const radius = height / 2;
 
       const svg = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -966,14 +966,15 @@
       svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
       svg.style.display = 'inline-block';
       svg.style.verticalAlign = 'middle';
+      svg.style.overflow = 'visible';
 
       const rect = clonedDoc.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', isLabel ? '0' : '0.5');
-      rect.setAttribute('y', isLabel ? '0' : '0.5');
-      rect.setAttribute('width', String(isLabel ? width : width - 1));
-      rect.setAttribute('height', String(isLabel ? height : height - 1));
-      rect.setAttribute('rx', String(radius));
-      rect.setAttribute('ry', String(radius));
+      rect.setAttribute('x', '1');
+      rect.setAttribute('y', '1');
+      rect.setAttribute('width', String(width - 2));
+      rect.setAttribute('height', String(height - 2));
+      rect.setAttribute('rx', String(radius - 1));
+      rect.setAttribute('ry', String(radius - 1));
       rect.setAttribute('fill', isLabel ? '#111111' : '#fafafa');
       if (!isLabel) {
         rect.setAttribute('stroke', '#d4d4d4');
