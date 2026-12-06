@@ -60,15 +60,26 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지: html2canvas 캡처 시에도 글자가 배지 아래로 밀리지 않도록 설정 */
+    /* 결과 OTP 배지: 제목과 간격을 넓히고 알약 내부 글자 정렬을 고정 */
+    #result-otp-wrapper {
+      margin-top: 20px;
+    }
+
     .result-otp-pill {
-      display: inline-block;
-      vertical-align: middle;
-      padding: 6px 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 14px;
       border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .result-otp-pill > span {
+      display: inline-block;
       font-size: 12px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1;
       white-space: nowrap;
     }
 
@@ -217,17 +228,21 @@
         >
           <!-- 결과 상단 중앙 헤더 -->
           <div class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]">
-            <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-none">
+            <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-[1.35]">
               엩페스 왼른취향표
             </h2>
 
             <!-- OTP 입력 결과 배지 표시 -->
             <div
               id="result-otp-wrapper"
-              class="hidden mt-3 items-center justify-center gap-2"
+              class="hidden items-center justify-center gap-2"
             >
-              <span class="result-otp-pill result-otp-label">OTP</span>
-              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
+              <div class="result-otp-pill result-otp-label">
+                <span>OTP</span>
+              </div>
+              <div class="result-otp-pill result-otp-text">
+                <span id="result-otp-value"></span>
+              </div>
             </div>
           </div>
 
@@ -968,15 +983,24 @@
           allowTaint: false,
           logging: false,
           onclone: (clonedDoc) => {
+            const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
+            if (clonedWrapper) {
+              clonedWrapper.style.marginTop = '22px';
+            }
             const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
             clonedPills.forEach((pill) => {
-              pill.style.display = 'inline-block';
-              pill.style.verticalAlign = 'middle';
-              pill.style.paddingTop = '6px';
-              pill.style.paddingBottom = '6px';
-              pill.style.paddingLeft = '13px';
-              pill.style.paddingRight = '13px';
-              pill.style.lineHeight = '1.25';
+              pill.style.display = 'inline-flex';
+              pill.style.alignItems = 'center';
+              pill.style.justifyContent = 'center';
+              pill.style.height = '30px';
+              pill.style.paddingTop = '0px';
+              pill.style.paddingBottom = '0px';
+              pill.style.paddingLeft = '14px';
+              pill.style.paddingRight = '14px';
+            });
+            const clonedSpans = clonedDoc.querySelectorAll('.result-otp-pill > span');
+            clonedSpans.forEach((span) => {
+              span.style.transform = 'translateY(-3px)';
             });
           },
         });
