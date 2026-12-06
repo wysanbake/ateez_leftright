@@ -60,6 +60,29 @@
       transform-origin: top left;
     }
 
+    /* 결과 OTP 배지: html2canvas에서도 박스 높이와 글자 위치가 어긋나지 않도록 설정 */
+    .result-otp-pill {
+      display: inline-block;
+      vertical-align: middle;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .result-otp-label {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    .result-otp-text {
+      background-color: #fafafa;
+      color: #111111;
+      border: 1px solid #d4d4d4;
+    }
+
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
     input[type='range'].lr-slider {
       -webkit-appearance: none;
@@ -198,21 +221,13 @@
               엩페스 왼른취향표
             </h2>
 
-            <!-- OTP 입력 결과 배지 표시 (html2canvas 캡처 안정화) -->
+            <!-- OTP 입력 결과 배지 표시 -->
             <div
               id="result-otp-wrapper"
               class="hidden mt-3 items-center justify-center gap-2"
             >
-              <span
-                class="inline-block align-middle px-3 py-1 rounded-full bg-[#111111] text-white text-[11px] font-bold leading-none whitespace-nowrap"
-              >
-                OTP
-              </span>
-              <span
-                id="result-otp-value"
-                class="inline-block align-middle px-3 py-1 rounded-full border border-[#d4d4d4] bg-[#fafafa] text-[12px] font-bold text-[#111111] leading-none whitespace-nowrap"
-              >
-              </span>
+              <span class="result-otp-pill result-otp-label">OTP</span>
+              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
             </div>
           </div>
 
@@ -925,6 +940,7 @@
       const stageEl = document.getElementById('result-scale-stage');
       const targetEl = document.getElementById('result-capture-area');
       const btn = document.getElementById('btn-download-img');
+      const otpPills = targetEl ? targetEl.querySelectorAll('.result-otp-pill') : [];
       if (!targetEl || typeof html2canvas !== 'function') {
         showToast('이미지 저장 기능을 준비할 수 없습니다.');
         return;
@@ -944,6 +960,10 @@
       if (stageEl) {
         stageEl.style.height = 'auto';
       }
+      otpPills.forEach((pill) => {
+        pill.style.paddingTop = '6px';
+        pill.style.paddingBottom = '6px';
+      });
 
       try {
         const canvas = await html2canvas(targetEl, {
@@ -987,6 +1007,10 @@
       } catch (err) {
         showToast('외부 사진 보안 제한으로 자동 저장이 막혔습니다. 화면 캡처를 이용해 주세요.');
       } finally {
+        otpPills.forEach((pill) => {
+          pill.style.paddingTop = '';
+          pill.style.paddingBottom = '';
+        });
         targetEl.style.transform = prevTransform;
         targetEl.style.marginLeft = prevMarginLeft;
         if (stageEl) {
