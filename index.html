@@ -990,15 +990,16 @@
       const totalW = labelW + gap + valueW;
       const startX = relCenterX - totalW / 2;
       const badgeY = relTop + Math.max(0, (otpWrapperRect.height * scaleFactor - badgeH) / 2);
-      const centerY = badgeY + badgeH / 2;
+      // 한글/영문 폰트 베이스라인 아래 쏠림 보정
+      const centerY = badgeY + badgeH / 2 - 2.5 * scaleFactor;
 
       // html2canvas가 렌더링한 기존 OTP 배지 영역을 깨끗하게 덮어 초기화
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(
         relCenterX - (totalW / 2 + 24 * scaleFactor),
-        badgeY - 8 * scaleFactor,
+        badgeY - 10 * scaleFactor,
         totalW + 48 * scaleFactor,
-        badgeH + 16 * scaleFactor
+        badgeH + 20 * scaleFactor
       );
 
       // 검정 OTP 배지
@@ -1125,4 +1126,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2]
