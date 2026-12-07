@@ -962,15 +962,15 @@
       ctx.closePath();
     }
 
-    function stampOtpBadgesOnCanvas(canvas, otpText, headerRect, captureRect, scaleFactor) {
+    function stampOtpBadgesOnCanvas(canvas, otpText, otpWrapperRect, captureRect, scaleFactor) {
       const cleanOtp = String(otpText || '').trim();
-      if (!cleanOtp || !headerRect || !captureRect) return canvas;
+      if (!cleanOtp || !otpWrapperRect || !captureRect || otpWrapperRect.height <= 0) return canvas;
 
       const ctx = canvas.getContext('2d');
       if (!ctx) return canvas;
 
-      const relCenterX = (headerRect.left + headerRect.width / 2 - captureRect.left) * scaleFactor;
-      const relHeaderBottom = (headerRect.bottom - captureRect.top) * scaleFactor;
+      const relCenterX = (otpWrapperRect.left + otpWrapperRect.width / 2 - captureRect.left) * scaleFactor;
+      const relTop = (otpWrapperRect.top - captureRect.top) * scaleFactor;
 
       const badgeH = 28 * scaleFactor;
       const padX = 16 * scaleFactor;
@@ -989,7 +989,7 @@
 
       const totalW = labelW + gap + valueW;
       const startX = relCenterX - totalW / 2;
-      const badgeY = relHeaderBottom - 54 * scaleFactor;
+      const badgeY = relTop;
 
       // 흰 배경으로 기존 html2canvas OTP 영역 덮기
       ctx.fillStyle = '#ffffff';
@@ -1027,7 +1027,7 @@
     async function downloadResultPng() {
       const stageEl = document.getElementById('result-scale-stage');
       const targetEl = document.getElementById('result-capture-area');
-      const headerEl = document.getElementById('result-header-box');
+      const otpWrapperEl = document.getElementById('result-otp-wrapper');
       const otpInputEl = document.getElementById('otp-input');
       const btn = document.getElementById('btn-download-img');
       if (!targetEl || typeof html2canvas !== 'function') {
@@ -1050,8 +1050,13 @@
         stageEl.style.height = 'auto';
       }
 
+      // 레이아웃 변경 반영 후 실제 좌표 측정
+      void targetEl.offsetHeight;
       const captureRect = targetEl.getBoundingClientRect();
-      const headerRect = headerEl ? headerEl.getBoundingClientRect() : null;
+      const otpWrapperRect =
+        otpWrapperEl && !otpWrapperEl.classList.contains('hidden')
+          ? otpWrapperEl.getBoundingClientRect()
+          : null;
       const otpText = otpInputEl ? String(otpInputEl.value || '').slice(0, 8) : state.otp;
       const scaleFactor = 2;
 
@@ -1064,13 +1069,13 @@
           logging: false,
         });
 
-        stampOtpBadgesOnCanvas(canvas, otpText, headerRect, captureRect, scaleFactor);
+        stampOtpBadgesOnCanvas(canvas, otpText, otpWrapperRect, captureRect, scaleFactor);
 
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
         canvas.toBlob((blob) => {
           if (!blob) {
-            showToast('이미지 변환에 실패했습니다.');
+            showToast('이미지 변환에 실패했습니다. 화면 캡처를 이용해 주세요.');
             return;
           }
 
