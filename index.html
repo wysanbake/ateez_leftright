@@ -28,8 +28,6 @@
   />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- html2canvas for PNG export -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -58,6 +56,36 @@
     #result-capture-area {
       width: 820px;
       transform-origin: top left;
+    }
+
+    /* 결과 OTP 배지 */
+    #result-otp-wrapper {
+      margin-top: 20px;
+    }
+
+    .result-otp-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .result-otp-label {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    .result-otp-text {
+      background-color: #fafafa;
+      color: #111111;
+      border: 1px solid #d4d4d4;
     }
 
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
@@ -146,6 +174,26 @@
       <!-- 에이티즈 멤버별 카드 리스트 -->
       <main id="member-cards-container"></main>
 
+      <!-- OTP 입력 영역 -->
+      <div class="mt-5 mb-2">
+        <div class="flex items-center gap-2.5">
+          <span
+            class="inline-flex items-center justify-center bg-[#111111] text-white rounded-full px-[18px] py-[9px] text-[14px] font-bold shrink-0 select-none"
+          >
+            OTP
+          </span>
+          <input
+            id="otp-input"
+            type="text"
+            maxlength="8"
+            placeholder="선택/최대8자"
+            oninput="handleOtpInput(this.value)"
+            onchange="handleOtpInput(this.value)"
+            class="flex-1 min-w-0 border border-[#dddddd] focus:border-[#111111] rounded-full px-[18px] py-[10px] text-[14px] text-[#111111] outline-none transition"
+          />
+        </div>
+      </div>
+
       <!-- 하단 액션 버튼 -->
       <div class="mt-4 space-y-2.5">
         <button
@@ -180,6 +228,15 @@
             <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-[1.35]">
               엩페스 왼른취향표
             </h2>
+
+            <!-- OTP 입력 결과 배지 표시 -->
+            <div
+              id="result-otp-wrapper"
+              class="hidden items-center justify-center gap-2"
+            >
+              <span class="result-otp-pill result-otp-label">OTP</span>
+              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
+            </div>
           </div>
 
           <!-- 결과 멤버별 2열 4행 그리드 -->
@@ -187,51 +244,18 @@
         </div>
       </div>
 
-      <!-- 결과 하단 버튼 (수정하기 / 이미지 저장) -->
-      <div class="max-w-[600px] mx-auto mt-4 flex items-center gap-2.5">
+      <!-- 결과 하단 캡처 안내 및 수정 버튼 -->
+      <div class="max-w-[600px] mx-auto mt-4 flex flex-col items-center gap-3">
+        <p class="text-[13px] font-medium text-[#666666] text-center">
+          화면을 캡처해 저장해 주세요.
+        </p>
         <button
           type="button"
           onclick="hideResultView()"
-          class="w-1/2 py-[14px] rounded-full border border-[#dddddd] bg-white hover:bg-[#f8f8f8] text-[#111111] font-bold text-[15px] transition cursor-pointer"
+          class="w-full py-[14px] rounded-full border border-[#dddddd] bg-white hover:bg-[#f8f8f8] text-[#111111] font-bold text-[15px] transition cursor-pointer"
         >
           수정하기
         </button>
-        <button
-          id="btn-download-img"
-          type="button"
-          onclick="downloadResultPng()"
-          class="w-1/2 py-[14px] rounded-full bg-[#111111] hover:bg-[#262626] text-white font-bold text-[15px] transition cursor-pointer"
-        >
-          이미지 저장
-        </button>
-      </div>
-    </div>
-
-    <!-- ==================== 저장 이미지 미리보기 모달 ==================== -->
-    <div
-      id="save-preview-modal"
-      class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
-      onclick="if(event.target === this) closeSavePreviewModal()"
-    >
-      <div class="bg-white rounded-[20px] max-w-[540px] w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-        <div class="px-5 py-3.5 border-b border-[#eeeeee] flex items-center justify-between">
-          <span class="text-[14px] font-bold text-[#111111]">이미지를 길게 눌러 저장하세요</span>
-          <button
-            type="button"
-            onclick="closeSavePreviewModal()"
-            class="text-[13px] font-semibold text-[#666666] hover:text-[#111111] px-2 py-1 cursor-pointer"
-          >
-            닫기
-          </button>
-        </div>
-        <div class="p-4 overflow-y-auto bg-[#fafafa] flex items-center justify-center">
-          <img
-            id="save-preview-img"
-            src=""
-            alt="저장된 엩페스 왼른취향표"
-            class="w-full h-auto rounded-[12px] border border-[#e5e5e5] bg-white"
-          />
-        </div>
       </div>
     </div>
   </div>
@@ -529,6 +553,7 @@
     ];
 
     const state = {
+      otp: '',
       members: ATEEZ_MEMBERS.map((m) => ({
         ...m,
         sliderPos: 50,
@@ -538,7 +563,6 @@
     };
 
     let toastTimeout = null;
-    let currentPreviewBlobUrl = null;
 
     function calcRatio(sliderPos) {
       const clamped = Math.max(0, Math.min(100, Number(sliderPos) || 0));
@@ -564,6 +588,10 @@
       toastTimeout = setTimeout(() => {
         banner.classList.add('hidden');
       }, 2200);
+    }
+
+    function handleOtpInput(val) {
+      state.otp = String(val || '').slice(0, 8);
     }
 
     function handlePortraitError(memberId) {
@@ -745,7 +773,27 @@
 
     function renderResultGrid() {
       const gridEl = document.getElementById('result-members-grid');
+      const otpWrapper = document.getElementById('result-otp-wrapper');
+      const otpValue = document.getElementById('result-otp-value');
+      const otpInputEl = document.getElementById('otp-input');
       if (!gridEl) return;
+
+      if (otpInputEl) {
+        state.otp = String(otpInputEl.value || '').slice(0, 8);
+      }
+      const trimmedOtp = (state.otp || '').trim();
+
+      if (otpWrapper && otpValue) {
+        if (trimmedOtp) {
+          otpValue.textContent = trimmedOtp;
+          otpWrapper.classList.remove('hidden');
+          otpWrapper.classList.add('flex');
+        } else {
+          otpValue.textContent = '';
+          otpWrapper.classList.add('hidden');
+          otpWrapper.classList.remove('flex');
+        }
+      }
 
       gridEl.innerHTML = state.members
         .map((member) => {
@@ -820,121 +868,23 @@
     }
 
     function resetAllValues() {
+      state.otp = '';
       state.members.forEach((m) => {
         m.sliderPos = 50;
         m.comment = '';
       });
 
+      const otpInput = document.getElementById('otp-input');
+      if (otpInput) otpInput.value = '';
+
+      const otpWrapper = document.getElementById('result-otp-wrapper');
+      if (otpWrapper) {
+        otpWrapper.classList.add('hidden');
+        otpWrapper.classList.remove('flex');
+      }
+
       renderMemberCards();
       showToast('모든 항목이 초기화되었습니다.');
-    }
-
-    function openSavePreviewModal(imgSrc) {
-      const modal = document.getElementById('save-preview-modal');
-      const img = document.getElementById('save-preview-img');
-      if (modal && img) {
-        img.src = imgSrc;
-        modal.classList.remove('hidden');
-      }
-    }
-
-    function closeSavePreviewModal() {
-      const modal = document.getElementById('save-preview-modal');
-      const img = document.getElementById('save-preview-img');
-      if (modal) {
-        modal.classList.add('hidden');
-      }
-      if (img) {
-        img.src = '';
-      }
-      if (currentPreviewBlobUrl) {
-        URL.revokeObjectURL(currentPreviewBlobUrl);
-        currentPreviewBlobUrl = null;
-      }
-    }
-
-    async function downloadResultPng() {
-      const stageEl = document.getElementById('result-scale-stage');
-      const targetEl = document.getElementById('result-capture-area');
-      const btn = document.getElementById('btn-download-img');
-      if (!targetEl || typeof html2canvas !== 'function') {
-        showToast('이미지 저장 기능을 준비할 수 없습니다.');
-        return;
-      }
-
-      const originalText = btn ? btn.textContent : '이미지 저장';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '저장 중...';
-      }
-
-      const prevTransform = targetEl.style.transform;
-      const prevMarginLeft = targetEl.style.marginLeft;
-      const prevStageHeight = stageEl ? stageEl.style.height : '';
-      targetEl.style.transform = 'scale(1)';
-      targetEl.style.marginLeft = '0px';
-      if (stageEl) {
-        stageEl.style.height = 'auto';
-      }
-
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-
-      const scaleFactor = 2;
-
-      try {
-        const canvas = await html2canvas(targetEl, {
-          backgroundColor: '#ffffff',
-          scale: scaleFactor,
-          useCORS: true,
-          allowTaint: false,
-          logging: false,
-        });
-
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            showToast('이미지 변환에 실패했습니다. 화면 캡처를 이용해 주세요.');
-            return;
-          }
-
-          if (currentPreviewBlobUrl) {
-            URL.revokeObjectURL(currentPreviewBlobUrl);
-            currentPreviewBlobUrl = null;
-          }
-
-          const blobUrl = URL.createObjectURL(blob);
-
-          if (isMobile) {
-            currentPreviewBlobUrl = blobUrl;
-            openSavePreviewModal(blobUrl);
-            showToast('이미지를 길게 눌러 저장해 주세요.');
-          } else {
-            const link = document.createElement('a');
-            link.download = 'ateez_lr_chart.png';
-            link.href = blobUrl;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast('ateez_lr_chart.png 이미지가 저장되었습니다.');
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-          }
-        }, 'image/png');
-      } catch (err) {
-        showToast('외부 사진 보안 제한으로 자동 저장이 막혔습니다. 화면 캡처를 이용해 주세요.');
-      } finally {
-        targetEl.style.transform = prevTransform;
-        targetEl.style.marginLeft = prevMarginLeft;
-        if (stageEl) {
-          stageEl.style.height = prevStageHeight;
-        }
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = originalText;
-        }
-      }
     }
 
     window.addEventListener('resize', applyResultScale);
