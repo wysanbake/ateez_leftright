@@ -973,7 +973,7 @@
       const relTop = (otpWrapperRect.top - captureRect.top) * scaleFactor;
 
       const badgeH = 28 * scaleFactor;
-      const padX = 16 * scaleFactor;
+      const padX = 18 * scaleFactor;
       const gap = 8 * scaleFactor;
       const fontPx = 12 * scaleFactor;
       const fontSpec = `700 ${fontPx}px 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif`;
@@ -984,20 +984,21 @@
       ctx.textAlign = 'center';
 
       const labelText = 'OTP';
-      const labelW = Math.max(54 * scaleFactor, ctx.measureText(labelText).width + padX * 2);
-      const valueW = Math.max(54 * scaleFactor, ctx.measureText(cleanOtp).width + padX * 2);
+      const labelW = Math.max(58 * scaleFactor, ctx.measureText(labelText).width + padX * 2);
+      const valueW = Math.max(58 * scaleFactor, ctx.measureText(cleanOtp).width + padX * 2);
 
       const totalW = labelW + gap + valueW;
       const startX = relCenterX - totalW / 2;
-      const badgeY = relTop;
+      const badgeY = relTop + Math.max(0, (otpWrapperRect.height * scaleFactor - badgeH) / 2);
+      const centerY = badgeY + badgeH / 2;
 
-      // 흰 배경으로 기존 html2canvas OTP 영역 덮기
+      // html2canvas가 렌더링한 기존 OTP 배지 영역을 깨끗하게 덮어 초기화
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(
         relCenterX - (totalW / 2 + 24 * scaleFactor),
-        badgeY - 6 * scaleFactor,
+        badgeY - 8 * scaleFactor,
         totalW + 48 * scaleFactor,
-        badgeH + 12 * scaleFactor
+        badgeH + 16 * scaleFactor
       );
 
       // 검정 OTP 배지
@@ -1006,7 +1007,7 @@
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(labelText, startX + labelW / 2, badgeY + badgeH / 2 + 0.5 * scaleFactor);
+      ctx.fillText(labelText, startX + labelW / 2, centerY);
 
       // 입력값 알약 배지
       const valueX = startX + labelW + gap;
@@ -1018,7 +1019,7 @@
       ctx.stroke();
 
       ctx.fillStyle = '#111111';
-      ctx.fillText(cleanOtp, valueX + valueW / 2, badgeY + badgeH / 2 + 0.5 * scaleFactor);
+      ctx.fillText(cleanOtp, valueX + valueW / 2, centerY);
 
       ctx.restore();
       return canvas;
@@ -1050,7 +1051,10 @@
         stageEl.style.height = 'auto';
       }
 
-      // 레이아웃 변경 반영 후 실제 좌표 측정
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
       void targetEl.offsetHeight;
       const captureRect = targetEl.getBoundingClientRect();
       const otpWrapperRect =
@@ -1121,3 +1125,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2]
