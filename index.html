@@ -60,34 +60,13 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지 */
+    /* 결과 OTP 텍스트 영역 (알약 박스 제거) */
     #result-otp-wrapper {
-      margin-top: 20px;
-    }
-
-    .result-otp-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 28px;
-      padding: 0 18px;
-      border-radius: 9999px;
-      font-size: 12px;
+      margin-top: 12px;
+      font-size: 14px;
       font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    .result-otp-label {
-      background-color: #111111;
-      color: #ffffff;
-    }
-
-    .result-otp-text {
-      background-color: #fafafa;
-      color: #111111;
-      border: 1px solid #d4d4d4;
+      color: #444444;
+      letter-spacing: -0.01em;
     }
 
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
@@ -231,13 +210,14 @@
               엩페스 왼른취향표
             </h2>
 
-            <!-- OTP 입력 결과 배지 표시 -->
+            <!-- OTP 입력 결과 텍스트 표시 (알약 박스 제거) -->
             <div
               id="result-otp-wrapper"
-              class="hidden items-center justify-center gap-2"
+              class="hidden items-center justify-center gap-1.5"
             >
-              <span class="result-otp-pill result-otp-label">OTP</span>
-              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
+              <span class="text-[#111111] font-extrabold">OTP</span>
+              <span class="text-[#999999]">·</span>
+              <span id="result-otp-value" class="text-[#222222] font-bold"></span>
             </div>
           </div>
 
@@ -947,90 +927,9 @@
       }
     }
 
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      const radius = Math.min(r, h / 2, w / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.lineTo(x + w - radius, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-      ctx.lineTo(x + w, y + h - radius);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-      ctx.lineTo(x + radius, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-      ctx.lineTo(x, y + radius);
-      ctx.quadraticCurveTo(x, y, x + radius, y);
-      ctx.closePath();
-    }
-
-    function stampOtpBadgesOnCanvas(canvas, otpText, otpWrapperRect, captureRect, scaleFactor) {
-      const cleanOtp = String(otpText || '').trim();
-      if (!cleanOtp || !otpWrapperRect || !captureRect || otpWrapperRect.height <= 0) return canvas;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return canvas;
-
-      const relCenterX = (otpWrapperRect.left + otpWrapperRect.width / 2 - captureRect.left) * scaleFactor;
-      const relTop = (otpWrapperRect.top - captureRect.top) * scaleFactor;
-
-      const badgeH = 28 * scaleFactor;
-      const padX = 18 * scaleFactor;
-      const gap = 8 * scaleFactor;
-      const fontPx = 12 * scaleFactor;
-      const fontSpec = `700 ${fontPx}px 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif`;
-
-      ctx.save();
-      ctx.font = fontSpec;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-
-      const labelText = 'OTP';
-      const labelW = Math.max(58 * scaleFactor, ctx.measureText(labelText).width + padX * 2);
-      const valueW = Math.max(58 * scaleFactor, ctx.measureText(cleanOtp).width + padX * 2);
-
-      const totalW = labelW + gap + valueW;
-      const startX = relCenterX - totalW / 2;
-      const badgeY = relTop + Math.max(0, (otpWrapperRect.height * scaleFactor - badgeH) / 2);
-      // 한글/영문 폰트 베이스라인 아래 쏠림 보정
-      const centerY = badgeY + badgeH / 2 - 2.5 * scaleFactor;
-
-      // html2canvas가 렌더링한 기존 OTP 배지 영역을 깨끗하게 덮어 초기화
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(
-        relCenterX - (totalW / 2 + 24 * scaleFactor),
-        badgeY - 10 * scaleFactor,
-        totalW + 48 * scaleFactor,
-        badgeH + 20 * scaleFactor
-      );
-
-      // 검정 OTP 배지
-      drawRoundedRect(ctx, startX, badgeY, labelW, badgeH, badgeH / 2);
-      ctx.fillStyle = '#111111';
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(labelText, startX + labelW / 2, centerY);
-
-      // 입력값 알약 배지
-      const valueX = startX + labelW + gap;
-      drawRoundedRect(ctx, valueX, badgeY, valueW, badgeH, badgeH / 2);
-      ctx.fillStyle = '#fafafa';
-      ctx.fill();
-      ctx.lineWidth = 1 * scaleFactor;
-      ctx.strokeStyle = '#d4d4d4';
-      ctx.stroke();
-
-      ctx.fillStyle = '#111111';
-      ctx.fillText(cleanOtp, valueX + valueW / 2, centerY);
-
-      ctx.restore();
-      return canvas;
-    }
-
     async function downloadResultPng() {
       const stageEl = document.getElementById('result-scale-stage');
       const targetEl = document.getElementById('result-capture-area');
-      const otpWrapperEl = document.getElementById('result-otp-wrapper');
-      const otpInputEl = document.getElementById('otp-input');
       const btn = document.getElementById('btn-download-img');
       if (!targetEl || typeof html2canvas !== 'function') {
         showToast('이미지 저장 기능을 준비할 수 없습니다.');
@@ -1056,13 +955,6 @@
         await document.fonts.ready;
       }
 
-      void targetEl.offsetHeight;
-      const captureRect = targetEl.getBoundingClientRect();
-      const otpWrapperRect =
-        otpWrapperEl && !otpWrapperEl.classList.contains('hidden')
-          ? otpWrapperEl.getBoundingClientRect()
-          : null;
-      const otpText = otpInputEl ? String(otpInputEl.value || '').slice(0, 8) : state.otp;
       const scaleFactor = 2;
 
       try {
@@ -1073,8 +965,6 @@
           allowTaint: false,
           logging: false,
         });
-
-        stampOtpBadgesOnCanvas(canvas, otpText, otpWrapperRect, captureRect, scaleFactor);
 
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
