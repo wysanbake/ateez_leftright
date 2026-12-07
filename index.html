@@ -65,20 +65,24 @@
       margin-top: 24px;
       padding-top: 20px;
       border-top: 1px solid #f0f0f0;
+      text-align: center;
+    }
+
+    #result-otp-wrapper > .result-otp-pill + .result-otp-pill {
+      margin-left: 8px;
     }
 
     .result-otp-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-block;
       height: 28px;
+      line-height: 28px;
       padding: 0 18px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 700;
-      line-height: 1.2;
       white-space: nowrap;
       text-align: center;
+      vertical-align: middle;
     }
 
     .result-otp-label {
@@ -240,7 +244,7 @@
           <!-- OTP 입력 결과 배지 표시 (결과 최하단) -->
           <div
             id="result-otp-wrapper"
-            class="hidden items-center justify-center gap-2"
+            class="hidden"
           >
             <span class="result-otp-pill result-otp-label">OTP</span>
             <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
@@ -825,11 +829,9 @@
         if (trimmedOtp) {
           otpValue.textContent = trimmedOtp;
           otpWrapper.classList.remove('hidden');
-          otpWrapper.classList.add('flex');
         } else {
           otpValue.textContent = '';
           otpWrapper.classList.add('hidden');
-          otpWrapper.classList.remove('flex');
         }
       }
 
@@ -918,7 +920,6 @@
       const otpWrapper = document.getElementById('result-otp-wrapper');
       if (otpWrapper) {
         otpWrapper.classList.add('hidden');
-        otpWrapper.classList.remove('flex');
       }
 
       renderMemberCards();
@@ -1038,6 +1039,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
-
-반영하신 뒤 결과 화면에서 OTP가 맨 아래(`수정하기`/`이미지 저장` 버튼 바로 위)에 뜨는지, 그리고 이미지 저장이 잘 되는지 확인해 보세요!
