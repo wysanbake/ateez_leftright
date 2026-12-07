@@ -60,36 +60,6 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 배지 */
-    #result-otp-wrapper {
-      margin-top: 20px;
-    }
-
-    .result-otp-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 28px;
-      padding: 0 18px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    .result-otp-label {
-      background-color: #111111;
-      color: #ffffff;
-    }
-
-    .result-otp-text {
-      background-color: #fafafa;
-      color: #111111;
-      border: 1px solid #d4d4d4;
-    }
-
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
     input[type='range'].lr-slider {
       -webkit-appearance: none;
@@ -176,26 +146,6 @@
       <!-- 에이티즈 멤버별 카드 리스트 -->
       <main id="member-cards-container"></main>
 
-      <!-- OTP 입력 영역 -->
-      <div class="mt-5 mb-2">
-        <div class="flex items-center gap-2.5">
-          <span
-            class="inline-flex items-center justify-center bg-[#111111] text-white rounded-full px-[18px] py-[9px] text-[14px] font-bold shrink-0 select-none"
-          >
-            OTP
-          </span>
-          <input
-            id="otp-input"
-            type="text"
-            maxlength="8"
-            placeholder="선택/최대8자"
-            oninput="handleOtpInput(this.value)"
-            onchange="handleOtpInput(this.value)"
-            class="flex-1 min-w-0 border border-[#dddddd] focus:border-[#111111] rounded-full px-[18px] py-[10px] text-[14px] text-[#111111] outline-none transition"
-          />
-        </div>
-      </div>
-
       <!-- 하단 액션 버튼 -->
       <div class="mt-4 space-y-2.5">
         <button
@@ -223,19 +173,13 @@
           class="bg-white px-8 py-10 sm:px-11 sm:py-12 rounded-[24px] border border-[#eeeeee]"
         >
           <!-- 결과 상단 중앙 헤더 -->
-          <div class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]">
+          <div
+            id="result-header-box"
+            class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]"
+          >
             <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-[1.35]">
               엩페스 왼른취향표
             </h2>
-
-            <!-- OTP 입력 결과 배지 표시 -->
-            <div
-              id="result-otp-wrapper"
-              class="hidden items-center justify-center gap-2"
-            >
-              <span class="result-otp-pill result-otp-label">OTP</span>
-              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
-            </div>
           </div>
 
           <!-- 결과 멤버별 2열 4행 그리드 -->
@@ -585,7 +529,6 @@
     ];
 
     const state = {
-      otp: '',
       members: ATEEZ_MEMBERS.map((m) => ({
         ...m,
         sliderPos: 50,
@@ -621,10 +564,6 @@
       toastTimeout = setTimeout(() => {
         banner.classList.add('hidden');
       }, 2200);
-    }
-
-    function handleOtpInput(val) {
-      state.otp = String(val || '').slice(0, 8);
     }
 
     function handlePortraitError(memberId) {
@@ -806,27 +745,7 @@
 
     function renderResultGrid() {
       const gridEl = document.getElementById('result-members-grid');
-      const otpWrapper = document.getElementById('result-otp-wrapper');
-      const otpValue = document.getElementById('result-otp-value');
-      const otpInputEl = document.getElementById('otp-input');
       if (!gridEl) return;
-
-      if (otpInputEl) {
-        state.otp = String(otpInputEl.value || '').slice(0, 8);
-      }
-      const trimmedOtp = (state.otp || '').trim();
-
-      if (otpWrapper && otpValue) {
-        if (trimmedOtp) {
-          otpValue.textContent = trimmedOtp;
-          otpWrapper.classList.remove('hidden');
-          otpWrapper.classList.add('flex');
-        } else {
-          otpValue.textContent = '';
-          otpWrapper.classList.add('hidden');
-          otpWrapper.classList.remove('flex');
-        }
-      }
 
       gridEl.innerHTML = state.members
         .map((member) => {
@@ -901,20 +820,10 @@
     }
 
     function resetAllValues() {
-      state.otp = '';
       state.members.forEach((m) => {
         m.sliderPos = 50;
         m.comment = '';
       });
-
-      const otpInput = document.getElementById('otp-input');
-      if (otpInput) otpInput.value = '';
-
-      const otpWrapper = document.getElementById('result-otp-wrapper');
-      if (otpWrapper) {
-        otpWrapper.classList.add('hidden');
-        otpWrapper.classList.remove('flex');
-      }
 
       renderMemberCards();
       showToast('모든 항목이 초기화되었습니다.');
@@ -968,44 +877,26 @@
         stageEl.style.height = 'auto';
       }
 
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const scaleFactor = 2;
+
       try {
         const canvas = await html2canvas(targetEl, {
           backgroundColor: '#ffffff',
-          scale: 2,
+          scale: scaleFactor,
           useCORS: true,
           allowTaint: false,
           logging: false,
-          onclone: (clonedDoc) => {
-            const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
-            if (clonedWrapper && !clonedWrapper.classList.contains('hidden')) {
-              clonedWrapper.className = '';
-              clonedWrapper.style.display = 'block';
-              clonedWrapper.style.marginTop = '20px';
-              clonedWrapper.style.textAlign = 'center';
-            }
-            const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
-            clonedPills.forEach((pill, idx) => {
-              pill.style.display = 'inline-block';
-              pill.style.verticalAlign = 'middle';
-              pill.style.height = 'auto';
-              pill.style.lineHeight = '1.2';
-              pill.style.paddingTop = '6px';
-              pill.style.paddingBottom = '8px';
-              pill.style.paddingLeft = '20px';
-              pill.style.paddingRight = '20px';
-              pill.style.borderRadius = '14px';
-              if (idx > 0) {
-                pill.style.marginLeft = '8px';
-              }
-            });
-          },
         });
 
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
         canvas.toBlob((blob) => {
           if (!blob) {
-            showToast('이미지 변환에 실패했습니다.');
+            showToast('이미지 변환에 실패했습니다. 화면 캡처를 이용해 주세요.');
             return;
           }
 
@@ -1051,3 +942,4 @@
   </script>
 </body>
 </html>
+
