@@ -60,13 +60,34 @@
       transform-origin: top left;
     }
 
-    /* 결과 OTP 텍스트 영역 (알약 박스 제거) */
+    /* 결과 OTP 배지 */
     #result-otp-wrapper {
-      margin-top: 12px;
-      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    .result-otp-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      font-size: 12px;
       font-weight: 700;
-      color: #444444;
-      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .result-otp-label {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    .result-otp-text {
+      background-color: #fafafa;
+      color: #111111;
+      border: 1px solid #d4d4d4;
     }
 
     /* 슬라이더 스타일: 검정색 트랙 + 해골 핸들 */
@@ -202,22 +223,18 @@
           class="bg-white px-8 py-10 sm:px-11 sm:py-12 rounded-[24px] border border-[#eeeeee]"
         >
           <!-- 결과 상단 중앙 헤더 -->
-          <div
-            id="result-header-box"
-            class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]"
-          >
+          <div class="flex flex-col items-center justify-center mb-10 pb-6 border-b border-[#f0f0f0]">
             <h2 class="text-[28px] font-extrabold text-[#111111] tracking-tight leading-[1.35]">
               엩페스 왼른취향표
             </h2>
 
-            <!-- OTP 입력 결과 텍스트 표시 (알약 박스 제거) -->
+            <!-- OTP 입력 결과 배지 표시 -->
             <div
               id="result-otp-wrapper"
-              class="hidden items-center justify-center gap-1.5"
+              class="hidden items-center justify-center gap-2"
             >
-              <span class="text-[#111111] font-extrabold">OTP</span>
-              <span class="text-[#999999]">·</span>
-              <span id="result-otp-value" class="text-[#222222] font-bold"></span>
+              <span class="result-otp-pill result-otp-label">OTP</span>
+              <span id="result-otp-value" class="result-otp-pill result-otp-text"></span>
             </div>
           </div>
 
@@ -951,26 +968,44 @@
         stageEl.style.height = 'auto';
       }
 
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-
-      const scaleFactor = 2;
-
       try {
         const canvas = await html2canvas(targetEl, {
           backgroundColor: '#ffffff',
-          scale: scaleFactor,
+          scale: 2,
           useCORS: true,
           allowTaint: false,
           logging: false,
+          onclone: (clonedDoc) => {
+            const clonedWrapper = clonedDoc.getElementById('result-otp-wrapper');
+            if (clonedWrapper && !clonedWrapper.classList.contains('hidden')) {
+              clonedWrapper.className = '';
+              clonedWrapper.style.display = 'block';
+              clonedWrapper.style.marginTop = '20px';
+              clonedWrapper.style.textAlign = 'center';
+            }
+            const clonedPills = clonedDoc.querySelectorAll('.result-otp-pill');
+            clonedPills.forEach((pill, idx) => {
+              pill.style.display = 'inline-block';
+              pill.style.verticalAlign = 'middle';
+              pill.style.height = 'auto';
+              pill.style.lineHeight = '1.2';
+              pill.style.paddingTop = '6px';
+              pill.style.paddingBottom = '8px';
+              pill.style.paddingLeft = '20px';
+              pill.style.paddingRight = '20px';
+              pill.style.borderRadius = '14px';
+              if (idx > 0) {
+                pill.style.marginLeft = '8px';
+              }
+            });
+          },
         });
 
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
         canvas.toBlob((blob) => {
           if (!blob) {
-            showToast('이미지 변환에 실패했습니다. 화면 캡처를 이용해 주세요.');
+            showToast('이미지 변환에 실패했습니다.');
             return;
           }
 
